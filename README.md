@@ -8,20 +8,21 @@ Pi-hole for Windows can be used to block ads and encrypt DNS queries for your lo
 
  - Brief [walk-through video](https://youtu.be/keDtJwK65Dw) of the install process on YouTube
 
-## Latest Updates for 2026-01-06
+## Latest Updates for 2026-12-24
 
- - Rebased on Debian 13 (Trixie)
- - Refactored script for improved readability/maintainability
- - Minor bugfixes
+Fixes
+ - Support Pi-hole Core 6.7 / FTL 6.9.1 on WSL1
+ - Set file capabilities on pihole-FTL so it can bind port 53 without root
+ - Fix DNS over TCP by listening on 127.0.0.1 and the host's IPv4 address. WSL1 cannot report which interface a TCP connection arrived on
+ - Fix "disk I/O error" in gravity updates by cleaning a copy of the old database. WSL1 cannot shrink a file that FTL has memory-mapped
+ - Fix gravity temp folder ownership
+ - Remove a stale /tmp/done so fixes are applied on every update and repair
 
-## Latest Updates for 2025-02-19
-
- - Updated for Pi-hole v6
- - Integrated [**Unbound DNS Resolver**](https://www.nlnetlabs.nl/projects/unbound/about) and set the default Pi-hole configuration to use encrypted DNS.
- - Updated to Debian 12
- - Fixes for Windows 11 compatibility 
- - Added links in the install folder for ``Pi-hole System Update.cmd``, ``Pi-hole Gravity Update.cmd``, and ``Pi-hole Web Admin.cmd`` 
- - Debian updates regularly with [unattended-upgrades](https://wiki.debian.org/UnattendedUpgrades) 
+Changes
+ - Add /.wsl1fix, which applies the WSL1 fixes at install, launch, gravity update, system update and repair
+ - Seed pihole.toml instead of setupVars.conf, custom.list and the pihole-FTL --config calls at the end of the install
+ - Let Unbound recover faster when it starts before the network is up
+ - Verify the Debian image by SHA-256, reuse a valid earlier download and stop after 5 failed attempts
 
 # Installation Instructions
 
@@ -42,13 +43,8 @@ Download and configuration steps complete in 2-15 minutes, depending on your har
 2. Download the [**LxRunOffline**](https://github.com/DDoSolitary/LxRunOffline) distro manager and install Debian 13 (Trixie) in WSL1
 3. Run the [official installer](https://github.com/pi-hole/pi-hole/#one-step-automated-install) from Pi-hole©
 4. Create shim so Pi-hole gets the expected output from ``/bin/ss`` along with other fix-ups for WSL1 compatibility.
-5. Add exceptions to Windows Firewall for DNS and the Pi-hole admin page
-
-## Note for auto-starting Pi-hole on Windows 
-  After the install completes, the Scheduled Task **needs to be configured** for auto-start at boot (before logon).  
-   1. Open Windows Task Scheduler (taskschd.msc) and right-click the **Pi-hole for Windows** task, click edit.  
-   2. On the *General* tab, place a checkmark next to both **Run whether user is logged on or not** and **Hidden**  
-   3. On the *Conditions* tab, un-check the option **Start the task only if the computer is on AC power**
+5. Add exceptions to Windows Firewall for DNS and the Pi-hole admin page.
+6. Create a Scheduled Task to automatically run Pi-hole at Windows startup.
 
 # Differences/limitations compared with upstream:
 
